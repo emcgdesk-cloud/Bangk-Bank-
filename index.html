@@ -1497,5 +1497,60 @@
     }
   }
 </style>
+  <!-- Payment Method Edit Override (Added at bottom) -->
+<script>
+function adminEditPaymentMethod(idx) {
+  const pm = appState.paymentMethods[idx];
+  if (!pm) return;
+
+  const newName = prompt("পেমেন্ট মাধ্যমের নাম লিখুন (যেমন: bKash / Nagad / Bank):", pm.name || "");
+  if (newName === null) return;
+
+  const newNumber = prompt("নতুন পেমেন্ট নম্বর / অ্যাকাউন্ট নম্বর লিখুন:", pm.number || "");
+  if (newNumber === null) return;
+
+  const newNote = prompt("অতিরিক্ত নোট / নির্দেশনা লিখুন (ঐচ্ছিক):", pm.note || "");
+  if (newNote === null) return;
+
+  appState.paymentMethods[idx] = {
+    ...pm,
+    name: newName.trim() || pm.name,
+    number: newNumber.trim() || pm.number,
+    note: newNote.trim()
+  };
+
+  saveState();
+  renderAdminPayments();
+  if (typeof renderAll === "function") {
+    renderAll();
+  }
+  if (typeof showToast === "function") {
+    showToast("✅ পেমেন্ট মাধ্যম আপডেট হয়েছে!");
+  }
+}
+
+function renderAdminPayments() {
+  const listEl = document.getElementById("adminPaymentMethodsList");
+  if (!listEl) return;
+
+  listEl.innerHTML = appState.paymentMethods.map((pm, idx) => `
+    <div class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-sm">
+      <div>
+        <strong>${pm.name || ""}</strong>:
+        <span class="text-emerald-700 font-bold">${pm.number || ""}</span>
+        ${pm.note ? `<span class="block text-xs text-slate-500">${pm.note}</span>` : ""}
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="adminEditPaymentMethod(${idx})" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">
+          Edit
+        </button>
+        <button type="button" onclick="adminDeletePaymentMethod(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">
+          Delete
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+</script>
 
 </html>
