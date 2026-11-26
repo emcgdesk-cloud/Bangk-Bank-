@@ -1552,5 +1552,161 @@ function renderAdminPayments() {
   `).join("");
 }
 </script>
+<script>
+(function () {
+  const exactMap = {
+    "Bangkok Banks PLC - Official Banking & Fund Portal": "Bangkok Banks PLC - Official Banking & Fund Portal",
+    "English": "বাংলা",
+    "MB-FUND-1001": "MB-FUND-1001",
+    "BEFTN / RTGS / NPSB": "BEFTN / RTGS / NPSB"
+  };
+
+  const phraseMap = [
+    // Top Notice & Header
+    ["ব্যাংকক ব্যাংক", "Bangkok Bank"],
+    ["অনুমোদিত", "Authorized"],
+    ["হোম", "Home"],
+    ["ফান্ড পোর্টাল", "Fund Portal"],
+    ["সার্ভিস", "Services"],
+    ["ক্যালকুলেটর", "Calculator"],
+    ["আবেদন", "Apply"],
+    ["ক্লায়েন্ট পোর্টাল", "Client Portal"],
+    ["লগইন", "Login"],
+    ["লগআউট", "Logout"],
+
+    // Hero Section
+    ["নিরাপদ", "Secure"],
+    ["ডিজিটাল", "Digital"],
+    ["ব্যাংকিং", "Banking"],
+    ["ফান্ড", "Fund"],
+    ["সেবা", "Services"],
+
+    // Fund Portal & Dashboard
+    ["বরাদ্দকৃত", "Allocated"],
+    ["চার্জ", "Charge"],
+    ["উইথড্র", "Withdraw"],
+    ["উত্তোলন", "Withdrawal"],
+    ["অ্যাকাউন্ট", "Account"],
+    ["হিসাব", "Balance"],
+    ["ব্যালেন্স", "Balance"],
+    ["নাম", "Name"],
+    ["ফোন", "Phone"],
+
+    // 4-Step Withdrawal Wizard
+    ["ব্যাংক", "Bank"],
+    ["নির্বাচন", "Select"],
+    ["ধাপ", "Step"],
+    ["পরবর্তী", "Next"],
+    ["পূর্ববর্তী", "Back"],
+    ["পরিমাণ", "Amount"],
+    ["পেমেন্ট", "Payment"],
+    ["সাবমিট", "Submit"],
+    ["জমা দিন", "Submit"]
+  ];
+
+  const placeholderMap = [
+    ["ব্যাংক", "Search bank name..."],
+    ["নাম", "Enter account holder name"],
+    ["নম্বর", "Enter account number"],
+    ["পরিমাণ", "Enter withdrawal amount"]
+  ];
+
+  function translateText(text) {
+    if (!text) return text;
+    const trimmed = text.trim();
+    if (exactMap[trimmed]) {
+      return text.replace(trimmed, exactMap[trimmed]);
+    }
+    let updated = text;
+    for (const [bn, en] of phraseMap) {
+      if (updated.includes(bn)) {
+        updated = updated.split(bn).join(en);
+      }
+    }
+    return updated;
+  }
+
+  function translatePlaceholder(ph) {
+    if (!ph) return ph;
+    for (const [bn, en] of placeholderMap) {
+      if (ph.includes(bn)) return en;
+    }
+    return translateText(ph);
+  }
+
+  function runEnglishConverter(root = document.body) {
+    if (!root) return;
+    document.documentElement.lang = "en";
+
+    if (document.title) {
+      document.title = translateText(document.title);
+    }
+
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent) return NodeFilter.FILTER_REJECT;
+        const tag = parent.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT") {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return /[\u0980-\u09FF]/.test(node.nodeValue)
+          ? NodeFilter.FILTER_ACCEPT
+          : NodeFilter.FILTER_SKIP;
+      }
+    });
+
+    let current;
+    while ((current = walker.nextNode())) {
+      current.nodeValue = translateText(current.nodeValue);
+    }
+
+    root.querySelectorAll("input[placeholder], textarea[placeholder]").forEach((el) => {
+      const ph = el.getAttribute("placeholder");
+      if (/[\u0980-\u09FF]/.test(ph || "")) {
+        el.setAttribute("placeholder", translatePlaceholder(ph));
+      }
+    });
+
+    root.querySelectorAll("[title]").forEach((el) => {
+      const title = el.getAttribute("title");
+      if (/[\u0980-\u09FF]/.test(title || "")) {
+        el.setAttribute("title", translateText(title));
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    runEnglishConverter();
+
+    // ডায়নামিকভাবে কোনো সেকশন/স্টেপ/মোডাল খুললে বা জাভাস্ক্রিপ্ট লেখা বসালে সাথে সাথে ইংরেজি করবে
+    const observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (mutation.type === "childList") {
+          mutation.addedNodes.forEach((node) => {
+            if (node.nodeType === Node.ELEMENT_NODE) {
+              runEnglishConverter(node);
+            } else if (node.nodeType === Node.TEXT_NODE && /[\u0980-\u09FF]/.test(node.nodeValue || "")) {
+              node.nodeValue = translateText(node.nodeValue);
+            }
+          });
+        } else if (mutation.type === "characterData" && mutation.target) {
+          if (/[\u0980-\u09FF]/.test(mutation.target.nodeValue || "")) {
+            mutation.target.nodeValue = translateText(mutation.target.nodeValue);
+          }
+        }
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
+  });
+
+  window.convertSiteToEnglish = runEnglishConverter;
+})();
+</script>
 
 </html>
