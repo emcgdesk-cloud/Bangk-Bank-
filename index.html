@@ -949,7 +949,9 @@ button[onclick*="Lang"], button[onclick*="lang"], #langToggleBtn {
     }
 
     function applyTranslations() {
-      const dict = i18n[appState.lang];
+        appState.lang = "en";
+  const dict = i18n["en"];
+
       document.getElementById("langBtnText").textContent = appState.lang === "bn" ? "English" : "বাংলা";
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const key = el.getAttribute("data-i18n");
