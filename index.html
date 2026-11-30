@@ -779,6 +779,25 @@ button[onclick*="Lang"], button[onclick*="lang"], #langToggleBtn {
       "Bangladesh Krishi Bank", "Rajshahi Krishi Unnayan Bank", "Basic Bank Limited",
       "Bangladesh Development Bank PLC (BDBL)", "Standard Chartered Bangladesh", "HSBC Bangladesh"
     ];
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCAmnyPRm_151d7-npIsp7LJL2BuLwwvYU",
+    authDomain: "thai-bank--7890.firebaseapp.com",
+    projectId: "thai-bank--7890",
+    storageBucket: "thai-bank--7890.firebasestorage.app",
+    messagingSenderId: "792463769494",
+    appId: "1:792463769494:web:8c6f56e5a4727d305ae7b7",
+    measurementId: "G-3N5EWER211"
+  };
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  const db = firebase.firestore();
+  window.db = db;
+
 
     const STORAGE_KEY = "bangkok_banks_portal_v1";
 
@@ -822,9 +841,40 @@ button[onclick*="Lang"], button[onclick*="lang"], #langToggleBtn {
     let secretTapCount = 0;
     let secretTapTimer = null;
 
-    function saveState() {
+  
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  syncStateToCloud(appState);
+}
+
+async function syncStateToCloud(stateObj) {
+  try {
+    await db.collection("bangkokBanksPortal").doc(STORAGE_KEY).set(
+      {
+        payload: JSON.stringify(stateObj),
+        updatedAt: Date.now()
+      },
+      { merge: true }
+    );
+  } catch (err) {
+    console.warn("Cloud sync error:", err);
+  }
+}
+
+async function loadStateFromCloud() {
+  try {
+    const docSnap = await db.collection("bangkokBanksPortal").doc(STORAGE_KEY).get();
+    if (docSnap.exists && docSnap.data().payload) {
+      const cloudData = JSON.parse(docSnap.data().payload);
+      appState = { ...appState, ...cloudData, lang: "en" };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      if (typeof renderAll === "function") renderAll();
+      if (typeof renderAdminAll === "function") renderAdminAll();
     }
+  } catch (err) {
+    console.warn("Cloud load error:", err);
+  }
+}
 
     function showToast(msg) {
       const el = document.getElementById("toastBox");
@@ -861,7 +911,9 @@ button[onclick*="Lang"], button[onclick*="lang"], #langToggleBtn {
       }
     }
 
-    function openAdminPanel() {
+    async function openAdminPanel() {
+  await loadStateFromCloud();
+
       document.getElementById("adminPanelModal").classList.remove("hidden");
       renderAdminAll();
     }
