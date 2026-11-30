@@ -1514,13 +1514,16 @@ async function loadStateFromCloud() {
       renderClientDashboard();
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      renderAll();
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("admin") === "1") {
-        openAdminPinModal();
-      }
-    });
+   window.addEventListener("DOMContentLoaded", () => {
+  localStorage.removeItem(STORAGE_KEY);
+  renderAll();
+  loadStateFromCloud();
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("admin") === "1") {
+    openAdminPinModal();
+  }
+});
+
   </script>
 </body>
 </html>
