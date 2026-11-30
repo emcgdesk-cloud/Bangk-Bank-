@@ -1513,9 +1513,9 @@ async function loadStateFromCloud() {
       filterBankList();
       renderClientDashboard();
     }
-
-   window.addEventListener("DOMContentLoaded", () => {
-  localStorage.removeItem(STORAGE_KEY);
+ window.addEventListener("DOMContentLoaded", () => {
+ 
+  alert("JS OK"); localStorage.removeItem(STORAGE_KEY);
   renderAll();
   loadStateFromCloud();
   const params = new URLSearchParams(window.location.search);
